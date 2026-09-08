@@ -1,8 +1,11 @@
-data
+/data
 models
+__pycache__/
+*.pyc
 .keras
 .vscode
 .ipynb_checkpoints
 *.keras
 CLAUDE.md
 experiment.md
+HANDOFF.md

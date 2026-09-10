@@ -21,13 +21,6 @@ import numpy as np
 import pandas as pd
 from scipy.stats import kendalltau, spearmanr, wilcoxon
 
-INCOMMENSURABILITY_NOTE = (
-    "Per-window F1 (Protocol A) and event-level F1 (Protocol B) are not "
-    "commensurable quantities -- different units of analysis, different "
-    "denominators. Any comparison here is about rank agreement between "
-    "protocols, not the magnitude of an F1 difference."
-)
-
 METRIC = "f1-score"
 CV_FOLDS = 5
 
@@ -132,8 +125,18 @@ def run_mcm(pivot_a: pd.DataFrame, pivot_b: pd.DataFrame, mcm_dir: Path) -> str:
         output_dir=str(mcm_dir) + "/",
         png_savename="model_protocol_mcm",
         csv_savename="model_protocol_mcm",
-        used_statistic="F1 (incommensurable across protocols -- rank agreement only)",
+        # Short label: aeon renders this in the small top-left corner cell, and
+        # the full incommensurability caveat there collided with the header row
+        # at a legible font size. The caveat itself belongs in surrounding
+        # text/caption, not squeezed into that cell -- see the markdown cell
+        # right before this figure in reproduce_paper.ipynb.
+        used_statistic="F1",
         pvalue_correction="Holm",
+        # aeon's font_size='auto' resolves to 10 for a 10x10 matrix like this
+        # one -- too small to read. fig_size scaled up to match, found by trial
+        # (font_size=16 clipped/overlapped at the default auto fig_size).
+        font_size=14,
+        fig_size=(24, 18),
     )
     return f"MCM figure/csv written to {mcm_dir}"
 

@@ -18,7 +18,7 @@ import pandas as pd
 from sklearn.model_selection import GroupKFold
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT ))
 
 from costream.data import load_farseeing_subject_map, get_event_starts
 from costream.evaluation import CacheKey, ProbabilityCache

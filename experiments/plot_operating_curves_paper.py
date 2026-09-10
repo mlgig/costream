@@ -17,7 +17,7 @@ misleading about: MiniRocket has exactly one (FA/hour, recall) pair regardless
 of tau, so a single point there is the honest representation, not a simplification.
 
 Run from the repo root:
-    PYTHONPATH=src:. python experiments/plot_operating_curves_paper.py
+    PYTHONPATH=. python experiments/plot_operating_curves_paper.py
 """
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent ))
 
 from costream.data import load_farseeing_subject_map
 from tau_sweep_lib import fold_test_subjects, n_recordings_per_fold, RECORDING_MINUTES

@@ -12,7 +12,7 @@ recording with a bit more going on is more representative than the cleanest
 possible one.
 
 Run from the repo root:
-    PYTHONPATH=src:. python experiments/plot_detection_trace.py
+    PYTHONPATH=. python experiments/plot_detection_trace.py
 """
 
 from __future__ import annotations
@@ -26,14 +26,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent ))
 
 from costream.data import load_farseeing_subject_map, get_event_starts
 from costream.evaluation import CacheKey, ProbabilityCache
 from costream.evaluation.event_detection import get_high_confidence_regions, iou
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_PDF = ROOT / "figs/detection_trace.pdf"
+OUT_PDF = ROOT / "figures/detection_trace.pdf"
 
 # Selected recording -- see module docstring for how/why.
 SUBJECT = "96201346"

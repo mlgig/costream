@@ -24,7 +24,6 @@ cost-sensitive training, and realistic replay-based evaluation.
     False Alarm Rate, and Event-based F1.
 
 
-
 ## Usage
 
 This example simulates a fall detection pipeline.\

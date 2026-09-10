@@ -1,0 +1,11 @@
+model_i,model_j,n_inversions,n_cells
+ExtraTrees,ResNet,9,20
+MiniRocket,QUANT,6,20
+Catch22,ResNet,4,20
+ExtraTrees,MiniRocket,4,20
+QUANT,ResNet,3,20
+Catch22,MiniRocket,3,20
+Catch22,ExtraTrees,2,20
+MiniRocket,ResNet,1,20
+ExtraTrees,QUANT,0,20
+Catch22,QUANT,0,20

@@ -9,3 +9,13 @@ __pycache__/
 CLAUDE.md
 experiment.md
 HANDOFF.md
+
+# anon-release: derived-from-restricted-data / per-signal-identifying / working
+# notes -- never shipped (see README's Data Access section). Not deleted, just
+# never staged, so nothing here is a git-history-recoverable loss if untracked.
+/results/prob_cache/
+/results/v1_resampled/
+/results/protocol_b_false_positives.csv
+/results/tau_sweep_curves.joblib
+/results/subjects.json
+/logs/

@@ -1,0 +1,6 @@
+model,mean_delta,n_affected,n_cells
+Catch22,0.0015,2,20
+ExtraTrees,0.0,0,20
+MiniRocket,0.0064,5,20
+QUANT,0.0023,2,20
+ResNet,0.0033,3,20

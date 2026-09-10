@@ -1,0 +1,6 @@
+model,collapse_ratio,total_fp_firings,total_fp_episodes,actual_fp_from_raw_csv,episode_count_check
+Catch22,1.3333333333333333,84,63,63,OK
+ExtraTrees,1.375,66,48,48,OK
+MiniRocket,2.855421686746988,474,166,166,OK
+QUANT,1.0862068965517242,63,58,58,OK
+ResNet,6.065217391304348,1116,184,184,OK

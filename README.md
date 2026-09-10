@@ -1,24 +1,10 @@
 # costream: A Streaming Evaluation Protocol for Wearable Fall Detection
 
-*Anonymized for review.*
-
 ## Abstract
 
 Wearable fall detectors are commonly evaluated on presegmented windows, where a fall window is extracted at an annotated impact and non-fall windows are sampled from fall-free signal. However, a deployed detector processes a continuous sensor stream in which the location of a fall is unknown. We specify a streaming evaluation protocol in which a detector traverses an unsegmented recording, aggregates window-level scores into a temporal confidence map, and emits timestamped events that are evaluated against the annotated fall. Holding the dataset, participant-wise splits, window construction and fitted models fixed, we compare presegmented and streaming evaluation on clinically verified real-world falls. The two protocols identify the same best-performing method overall, but select different methods in 6 of 20 model-window configurations, with the divergence associated with differences in the temporal clustering of false alarms. Streaming evaluation also exposes deployment-relevant quantities, including false-alarm rate over elapsed monitoring time, detection delay, and the effect of the decision threshold, that are not captured by per-window evaluation. These results show that evaluation protocol can materially affect conclusions about wearable fall detectors and should be considered when assessing their suitability for continuous monitoring.
 
 ---
-
-## Repository structure
-
-```
-reproduce_paper.ipynb   reads only results/, renders every table and figure
-costream/               protocol implementation: windowing, admissibility gate,
-                        confidence map, thresholding, event extraction, scoring
-scripts/                sweep script + optional cache-dependent regeneration tools
-results/                the aggregated CSVs that are shipped (see below)
-figures/                generated figures
-```
-
 
 
 ## Reproducing the paper

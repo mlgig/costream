@@ -6,19 +6,10 @@ __pycache__/
 .vscode
 .ipynb_checkpoints
 *.keras
-
-# anon-release: derived-from-restricted-data / per-signal-identifying / working
-# notes -- never shipped (see README's Data Access section). Not deleted, just
-# never staged, so nothing here is a git-history-recoverable loss if untracked.
 /results/prob_cache/
 /results/v1_resampled/
 /results/protocol_b_false_positives.csv
 /results/tau_sweep_curves.joblib
 /results/subjects.json
 /logs/
-
-# Working notes, superseded scripts, and session scratch kept for your own
-# reference but never staged -- see the files themselves for what moved here
-# and why (CLAUDE.md, experiment.md, HANDOFF.md; superseded analysis scripts;
-# prose report .md files from earlier iteration).
 /_ignore/

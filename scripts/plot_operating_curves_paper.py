@@ -1,25 +1,3 @@
-"""
-Paper figure: operating curves from results/operating_curves.csv (v2, seed=0).
-Two panels, LNCS single-column sizing.
-
-Left: recall vs tau (the quoted-threshold view). Right: recall vs false alarms
-per hour (log x) -- the trade-off curve a reader with an alarm budget actually
-needs, since 4.4's argument ("ExtraTrees reaches 0.938 recall at 2.99 FA/h while
-QUANT needs 3.41") is a recall-against-alarm-rate relationship that a tau-indexed
-panel forces the reader to reconstruct by eye across two curves.
-
-MiniRocket's scores are binary (see results/tolerance_sensitivity.md-adjacent
-finding: RidgeClassifierCV has no predict_proba, aeon one-hot-encodes .predict()
-instead) -- recall and FA/hour are both constant across every tau in (0,1]. On
-the left (tau-indexed) panel that constant is honestly a horizontal line, not a
-point at some arbitrary tau. On the right panel there is no tau axis to be
-misleading about: MiniRocket has exactly one (FA/hour, recall) pair regardless
-of tau, so a single point there is the honest representation, not a simplification.
-
-Run from the repo root:
-    python scripts/plot_operating_curves_paper.py
-"""
-
 from __future__ import annotations
 
 import json
@@ -42,9 +20,7 @@ CSV_PATH = ROOT / "results/operating_curves.csv"
 OUT_PDF = ROOT / "figures/operating_curves.pdf"
 
 LINE_MODELS = ["Catch22", "ExtraTrees", "QUANT", "ResNet"]
-# Same fixed categorical order/hues as results/operating_curves.png (validated
-# palette, references/palette.md slots 1-5) -- color follows the entity, not
-# its rank. Linestyles added so the figure survives greyscale printing.
+
 STYLE = {
     "Catch22":    {"color": "#2a78d6", "linestyle": "-"},
     "ExtraTrees": {"color": "#eb6834", "linestyle": "--"},
@@ -97,14 +73,6 @@ def main():
     df = pd.read_csv(CSV_PATH)
     df = df[df["tau"] > 1e-9]  # drop tau=0.0: every window fires there
 
-    # Some models hit exactly 0 false alarms at high tau (Catch22: 16/99 grid
-    # points, ExtraTrees: 16/99, QUANT: 9/99 -- checked directly, not assumed).
-    # On a log axis these are silently dropped by matplotlib with no visual
-    # indication, which would truncate those lines and could read as missing
-    # data rather than a real zero. Floored to half the single-false-positive
-    # resolution (1/total_hours is the smallest representable nonzero rate;
-    # this is the standard log-scale zero convention), and reported so it's
-    # never silently done.
     floor = 0.5 / total_hours
     n_floored = int((df["fa_per_hour"] <= 0).sum())
     if n_floored:
@@ -142,10 +110,7 @@ def main():
         "MiniRocket expected constant recall/FA -- re-check the binary-score finding "
         "before trusting this panel"
     )
-    # Line spanning the full tau range (honest about "constant at every tau"),
-    # with the same diamond marker from the right panel placed at intervals
-    # along it -- one legend entry carries both facts: flat (untunable) and
-    # visually tied to the right panel's point via the shared marker.
+   
     ax_recall.plot(mr["tau"], mr["recall"], color=MINIROCKET_COLOR,
                     linestyle=(0, (1, 1)), linewidth=1.2,
                     marker=MINIROCKET_MARKER, markevery=12, markersize=4.5,
@@ -165,20 +130,14 @@ def main():
         ax_tradeoff.plot(sub["fa_per_hour"], sub["recall"],
                           color=style["color"], linestyle=style["linestyle"], linewidth=1.4)
 
-    # Same marker, same color as the left panel's MiniRocket point -- no legend
-    # entry here (one legend only, on the left), but a reader who notices it's
-    # the only point (not a curve) on this panel and traces the shared visual
-    # identity back to the left panel's labeled diamond gets exactly the right
-    # question: why does this model have a point instead of a curve.
+
     ax_tradeoff.scatter([mr_fa], [mr_recall], marker=MINIROCKET_MARKER, s=22,
                         color=MINIROCKET_COLOR, zorder=5)
 
     ax_tradeoff.set_xscale("log")
     ax_tradeoff.set_xlabel("False alarms per hour")
     ax_tradeoff.set_ylabel("Recall")
-    # Below ~1e-2 FA/h is the floored/near-zero-recall tail nobody would deploy
-    # in (same regime the earlier tau-indexed panel wasted half its height on);
-    # cropped from view here, not from the data.
+   
     ax_tradeoff.set_xlim(1e-2, 1e1)
     ax_tradeoff.set_ylim(0.0, 1.02)
 

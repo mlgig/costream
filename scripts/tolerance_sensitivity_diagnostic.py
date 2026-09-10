@@ -1,12 +1,3 @@
-"""
-Same scoring-interval sensitivity diagnostic as experiments/tolerance_diagnostic.py,
-re-run against the v2 (not resampled) probability cache: seed=0, window sizes
-[3, 10, 30, 60], all 5 models -- 20 cells per model (5 folds x 4 window sizes),
-100 cells total. Re-scores cached Protocol B confidence maps under the OLD
-interval R = [f-(w+20), f+20) against the current R = [f-1, f+20). Report only --
-does not change event_detection.py or any cached data.
-"""
-
 from __future__ import annotations
 
 import json
@@ -190,10 +181,10 @@ def main():
     per_model.to_csv(OUT_SUMMARY_CSV)
 
     lines = [
-        "# Scoring-interval sensitivity (v2, not resampled)",
+        "# Scoring-interval sensitivity",
         "",
-        "Same diagnostic as results/tolerance_sensitivity.md (v1/resampled), re-run "
-        "against the v2 probability cache: seed=0, window sizes [3,10,30,60], all "
+        "Same diagnostic re-run "
+        "against the probability cache: seed=0, window sizes [3,10,30,60], all "
         "5 models -- 20 cells per model (5 folds x 4 window sizes), 100 cells "
         "total. Re-scored existing cached confidence maps under the earlier "
         "interval `R = [f-(w+20), f+20)` against the current `R = [f-1, f+20)`. "

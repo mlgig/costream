@@ -1,20 +1,3 @@
-"""
-Paper figure: detection trace for one recording, one model (QUANT), one
-threshold (tau=0.5) -- signal + confidence map + detections + ground-truth
-window, reconstructed entirely from the v2 probability cache (no refitting).
-
-Recording/model selection (reported below, not hand-picked for flattery): scans
-every (model=QUANT, fold, window_size, signal) cell in the v2 cache for one with
->=1 true positive AND >=1 false alarm, so the figure shows both outcomes in one
-trace. Picked window_size=10s (a middle value, not the most or least favourable)
-and a signal with 2 false alarms rather than the minimal 1-FP case, since a
-recording with a bit more going on is more representative than the cleanest
-possible one.
-
-Run from the repo root:
-    python scripts/plot_detection_trace.py
-"""
-
 from __future__ import annotations
 
 import sys
@@ -35,7 +18,7 @@ from costream.evaluation.event_detection import get_high_confidence_regions, iou
 ROOT = Path(__file__).resolve().parent.parent
 OUT_PDF = ROOT / "figures/detection_trace.pdf"
 
-# Selected recording -- see module docstring for how/why.
+# Selected recording
 SUBJECT = "96201346"
 SIGNAL_INDEX = 6
 FOLD = 3
@@ -48,7 +31,7 @@ FREQ = 100
 TOLERANCE = 20.0
 DEBOUNCE_SECS = 60.0
 
-QUANT_COLOR = "#eda100"  # same hex as the operating-curve figure
+QUANT_COLOR = "#eda100"  
 SIGNAL_COLOR = "#999999"
 
 

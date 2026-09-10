@@ -82,13 +82,7 @@ def assert_gate_applied_identically(
     ts_len: int = 20_000,
     rng_seed: int = 0,
 ) -> None:
-    """Assert the 1.4 g gate admits the same windows via both paths that build them:
-    `create_training_data` (training / Protocol A) and `generate_sliding_windows`
-    (Protocol B). There is one rule (CLAUDE.md's "The 1.4 g gate"); this is not a
-    reimplementation, it drives both real functions on the same synthetic all-ADL
-    signal and compares admission *counts* — a genuine black-box parity check, not
-    a proxy for one.
-    """
+    
     rng = np.random.default_rng(rng_seed)
     ts = rng.uniform(0.5, 2.5, size=ts_len).astype(np.float32)
     labels = np.zeros(ts_len, dtype=np.int64)  # no events: every window is a candidate

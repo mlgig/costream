@@ -1,26 +1,3 @@
-"""
-Collapse ratio: raw window-level false-positive firings collapsed by debounce into
-each emitted false-alarm episode, per model. A model firing in isolated singletons
-has a ratio near 1; a model firing in bursts has a ratio well above 1.
-
-Reconstructed entirely from the probability cache (no refitting), reusing the same
-"frozen models across protocols" fact that let experiments/reconstruct_protocol_a_fp_windows.py
-recover Protocol A's window identities: the cached gamma/h_full arrays are the same
-window grid `generate_sliding_windows` and `create_training_data` both build.
-
-IMPORTANT, found by validating against the actual `fp` column before trusting this:
-clustering on firing-window START times with the same 60s-gap rule does NOT
-reproduce `get_high_confidence_regions`'s real episode boundaries. That function
-walks the SAMPLE-level confidence map, and a single long window's span can itself
-carry a continuous high-confidence run past the 60s debounce interval, forcing a
-synthetic new "episode" onset that is not any window's start -- a duration-driven
-split, not a firing-driven one. So this module runs the real per-sample algorithm
-on the reconstructed confidence map first, then attributes firing windows to the
-resulting episodes by SPAN OVERLAP with each episode's [onset_i, onset_{i+1})
-bucket (a window whose long span crosses a synthetic split point is attributed to
-both sides of it, correctly reflecting that it fed both).
-"""
-
 from __future__ import annotations
 
 import json

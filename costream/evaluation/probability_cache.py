@@ -1,7 +1,6 @@
 """
 On-disk cache of window-level classifier probabilities.
 
-See CLAUDE.md's "Probability cache" section: any experiment that only varies a
 decision threshold, a cost ratio, or a post-processing rule (debounce, tolerance)
 must read probabilities from here rather than refitting a model or rerunning
 sliding-window inference. Both are expensive; reconstructing a confidence map

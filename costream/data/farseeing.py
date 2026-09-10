@@ -1,20 +1,3 @@
-"""
-FARSEEING-specific loader.
-
-`data/farseeing.feather` (not committed — see CLAUDE.md's "Dataset" section) has one
-row per fall recording: `SubjectID`, `freq` (native sampling rate, mostly 100 Hz with
-a couple of 20 Hz recordings), `accel_mag` (precomputed magnitude, in g), and
-`fall_point` (impact sample index at the recording's *native* rate).
-
-`costream`'s segmentation functions all assume one per-timestep DataFrame per
-recording (a feature column plus a label column), grouped into
-`subject_map: Dict[str, List[pd.DataFrame]]`. This module is the one place that
-bridges the two: resample any non-100 Hz recording up to the common analysis rate
-(matching the original `scripts/farseeing.py` behaviour) and turn each impact index
-into a single-sample label spike, which is all `create_training_data`'s event-start
-detection needs.
-"""
-
 from __future__ import annotations
 
 from pathlib import Path

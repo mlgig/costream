@@ -67,12 +67,11 @@ def generate_sliding_windows(
     if len(all_windows) == 0:
         return np.array([]), [], np.array([], dtype=bool), pad_size
 
-    # 5. Impact Zone Gating (Temporal Alignment) — the 1.4 g gate, see CLAUDE.md.
+
     if signal_thresh <= 0:
         valid_mask = np.ones(len(all_windows), dtype=bool)
     elif ts.ndim == 1:
-        # Shared with create_training_data's single-channel gate — do not
-        # reimplement this check separately (CLAUDE.md: "The 1.4 g gate").
+
         valid_mask = impact_phase_gate(all_windows, freq=freq, threshold=signal_thresh)
     else:
         # Tri-axial case: not exercised by FARSEEING (single magnitude channel),

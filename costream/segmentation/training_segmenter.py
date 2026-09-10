@@ -53,13 +53,10 @@ def create_training_data(
 
     `spacing` controls ONLY where positive (event) windows are placed — it has no
     effect on the ADL gate, which always checks a window's impact phase (the 2nd
-    second), never the whole window; see CLAUDE.md's "1.4 g in two roles".
+    second), never the whole window;
 
     `exclusion_tolerance` sets the ADL exclusion zone to
     `[event - (window_size + exclusion_tolerance), event + exclusion_tolerance)`
-    (CLAUDE.md's "Fall-free" zone) — independent of the streaming scoring tolerance,
-    even though both currently default to the same value; see CLAUDE.md's "Exclusion
-    zone and tolerance interval are different objects".
     """
 
     win_len_samples = int(window_size * freq)
@@ -129,7 +126,6 @@ def create_training_data(
         # --- Positive Windows (Iterate over ALL events) ---
         for i, event_index in enumerate(event_indices):
 
-            # Exclusion zone (CLAUDE.md "Fall-free"): [event - (w + tol), event + tol)
             safe_start = max(0, event_index - exclusion_before_samples)
 
             if not use_post_event_data:
@@ -175,7 +171,7 @@ def create_training_data(
             view = all_windows[is_pure_adl]
             
             if view.size > 0:
-                # --- Filtering Logic: the 1.4 g gate, see CLAUDE.md ---
+                # --- Filtering Logic: ---
                 # Single-channel, threshold-admits case is the one actually used
                 # (FARSEEING is single-channel magnitude) — shared with
                 # generate_sliding_windows's gate so training and inference apply

@@ -74,8 +74,7 @@ def evaluate_recording(
     independent of `window_size`. The pre-impact extent is fixed at the one-second
     falling phase (matching the training positive's start at `f - 1`), not widened by
     the window length. A detection window for an alarm at sample `h` is
-    `d = [h, h + w)` — the fired window itself, not further widened by tolerance. See
-    CLAUDE.md's Protocol B "Scoring" step; do not re-derive this independently.
+    `d = [h, h + w)` — the fired window itself, not further widened by tolerance.
 
     Parameters
     ----------

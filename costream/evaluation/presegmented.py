@@ -1,12 +1,7 @@
 """
 Protocol A (presegmented, per-window classification) evaluation.
 
-The conventional protocol: build the test fold's window set using literally the
-same segmentation function used for training (`create_training_data`), classify
-each window independently, and score with standard per-window metrics. See
-CLAUDE.md's "Protocol A — presegmented" section — do not re-derive segmentation
-here, and do not change window construction to make this protocol easier or
-harder; that turns the comparison into a strawman.
+The conventional protocol: build the test fold's window set using literally the same segmentation function used for training (`create_training_data`), classify here, and do not change window construction to make this protocol easier or harder; that turns the comparison into a strawman.
 """
 
 from __future__ import annotations
@@ -44,9 +39,7 @@ def evaluate_presegmented(
     `trained_models` must be the same fitted estimators used for the streaming
     (Protocol B) evaluation of this fold — this function does not fit anything,
     it only builds the test window set and scores it. All segmentation kwargs
-    should match whatever was passed to `create_training_data` for the training
-    set, so both fall under the same segmentation definition (CLAUDE.md
-    invariant: "Frozen models across protocols").
+    should match whatever was passed to `create_training_data` for the training set, so both fall under the same segmentation definition
     """
     X_test, y_test = create_training_data(
         list(test_dfs),

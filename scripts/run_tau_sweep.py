@@ -1,13 +1,3 @@
-"""
-Runs the tau sweep (100 evenly spaced values in [0,1]) for all 5 models against
-the v2 (not resampled) probability cache, pooled across the 20-cell grid
-(window sizes [3,10,30,60] x 5 folds, seed=0). Pure re-scoring off the cache --
-no refitting.
-
-Saves per-fold-per-tau curves (joblib) so both the operating-curve report and
-the cost-ratio sweep's nested CV can reuse this single computation.
-"""
-
 from __future__ import annotations
 
 import json

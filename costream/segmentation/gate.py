@@ -1,6 +1,4 @@
 """
-The 1.4 g activity gate — see CLAUDE.md's "The 1.4 g gate" section.
-
 A single rule, used wherever windows are produced: a window is admissible only if its
 maximum acceleration magnitude over the impact phase — samples `[freq, 2*freq)`, one
 to two seconds from the window start — exceeds a threshold. Positional (a fixed offset

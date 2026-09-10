@@ -77,8 +77,7 @@ def evaluate_models(
 ) -> pd.DataFrame:
     """
     `cache`, `fold`, `signal_ids` (and optionally `seed`) are only needed when you
-    want window-level probabilities cached per CLAUDE.md's "Probability cache"
-    section — e.g. for a later threshold or tolerance sweep that must not refit.
+    want window-level probabilities cached for a later threshold or tolerance sweep that must not refit.
     Leave `cache=None` (the default) to run exactly as before, uncached.
 
     `tolerance` is `t` in the ground-truth interval `R = [f - 1, f + t)` (see

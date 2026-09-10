@@ -1,13 +1,4 @@
-"""
-Change-request task 1: operating curves. Reads results/tau_sweep_curves.joblib
-(pure re-scoring off the v2 probability cache, no refitting -- see
-experiments/run_tau_sweep.py) and reports, per model, precision/recall/F1/
-false-alarms-per-hour/delay across the 100-point tau sweep, pooled across the
-20-cell grid (5 folds x window sizes [3,10,30,60], seed=0).
-"""
-
 from __future__ import annotations
-
 import json
 import sys
 from pathlib import Path
@@ -31,9 +22,7 @@ OUT_CSV = ROOT / "results/operating_curves.csv"
 OUT_FIG = ROOT / "results/operating_curves.png"
 OUT_MD = ROOT / "results/operating_curves.md"
 
-# Fixed categorical color order (alphabetical by model, not by performance rank --
-# dataviz skill: "color follows the entity, never its rank"). Validated palette
-# (references/palette.md slots 1-5): worst adjacent CVD dE 9.1, normal-vision dE 19.6.
+
 MODEL_COLORS = {
     "Catch22": "#2a78d6",
     "ExtraTrees": "#eb6834",

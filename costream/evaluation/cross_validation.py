@@ -40,14 +40,9 @@ def run_subject_cv(
     tolerance: float = 20.0,
     debounce_secs: float = 60.0,
     verbose: bool = True,
-    # Probability cache (see CLAUDE.md's "Probability cache" section). None (the
-    # default) disables caching and matches prior behaviour exactly; pass a path
-    # to a configured artifacts directory (e.g. "results/prob_cache") to enable it.
+    
     cache_dir: Optional[Union[str, Path]] = None,
-    # RandomOverSampler before every fit (CLAUDE.md's "Class imbalance via
-    # oversampling"), on by default to match that spec. Disabling it is a
-    # deliberate training-time ablation, not a segmentation/scoring change --
-    # everything else in this function is unaffected.
+   
     resample: bool = True,
 ) -> pd.DataFrame:
     """
@@ -60,9 +55,7 @@ def run_subject_cv(
        - Evaluates those same frozen model instances under BOTH protocols:
          Protocol A (presegmented, `evaluate_presegmented` — builds the test
          fold's window set via the identical `create_training_data` call used
-         for training) and Protocol B (streaming, `evaluate_models`). This is
-         what CLAUDE.md's "Frozen models across protocols" invariant requires:
-         one fit per (model, fold, window_size), both evaluations against it.
+         for training) and Protocol B (streaming, `evaluate_models`). 
     3. Aggregates results into a single DataFrame with `fold` and `protocol`
        columns ("A" or "B").
 
@@ -230,12 +223,6 @@ def run_subject_cv(
 def aggregate_cv_results(df: pd.DataFrame, group: Union[str, List[str], None] = None,
                          exclude_cols: list = []) -> pd.DataFrame:
     """Return mean ± std for each metric.
-
-    Defaults to grouping by `["model", "protocol"]` when a `protocol` column is
-    present. Protocol A and Protocol B metrics share column names (e.g.
-    `f1-score`) but are not commensurable (per-window vs. per-event) — see
-    CLAUDE.md's "Comparing them" section — so the default must never average
-    them together. Pass `group` explicitly to override.
     """
     if group is None:
         group = ["model", "protocol"] if "protocol" in df.columns else "model"

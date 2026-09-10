@@ -1,17 +1,3 @@
-"""
-Threshold (tau) sweep off the v2 (not resampled) probability cache -- pure
-re-scoring, no refitting, no re-inference. Reuses the real `evaluate_recording`
-function (extended with an optional `return_raw_delays` flag) rather than
-reimplementing the matching logic, so this can't silently drift from the live
-scoring path the way a from-scratch reimplementation could.
-
-Core object: per (model, fold, tau), pooled across that fold's window sizes and
-signals: tp, fp, fn (summed raw counts) and the raw per-TP delay list. Folds are
-kept separate (not pooled together) so the cost-ratio sweep's nested
-cross-validation (select tau on the other folds, evaluate on the held-out one)
-has something to select on; the operating-curve report sums across folds itself.
-"""
-
 from __future__ import annotations
 
 import json
@@ -35,7 +21,7 @@ FREQ = 100
 STEP = 1.0
 DEBOUNCE_SECS = 60.0
 TOLERANCE = 20.0
-RECORDING_MINUTES = 20.0  # CLAUDE.md: each recording is 20 minutes
+RECORDING_MINUTES = 20.0  
 
 SUBJECTS_PATH = ROOT / "results/subjects.json"
 DATA_PATH = ROOT / "data/farseeing.feather"

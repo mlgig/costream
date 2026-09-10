@@ -1,8 +1,5 @@
 """
-The fixed five-model roster used throughout the cross-protocol comparison (see
-CLAUDE.md's "Models" section): Catch22, ExtraTrees, MiniRocket, QUANT, ResNet, all
-at library defaults. Ported from the legacy scripts/models.py so the released
-package has no dependency on the superseded scripts/ pipeline.
+The fixed five-model roster used throughout the cross-protocol comparison
 """
 
 from __future__ import annotations

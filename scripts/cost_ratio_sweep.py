@@ -1,16 +1,3 @@
-"""
-Change-request task 2: cost-ratio sweep with nested cross-validation.
-
-For each cost ratio c, tau is selected per held-out fold by maximising
-g(tau) = -(FP(tau) + c*FN(tau)) on the OTHER 4 folds' pooled counts (proper
-nested CV -- tau is never selected on the same data it's evaluated on). The
-held-out fold's own (tp, fp, fn, delays) at that selected tau are then pooled
-across all 5 held-out folds for the final reported metrics.
-
-Reuses results/tau_sweep_curves.joblib (same pure re-scoring off the v2 cache,
-no refitting, no new computation beyond argmax/aggregation).
-"""
-
 from __future__ import annotations
 
 import json
@@ -93,10 +80,7 @@ def main():
           f"window sizes, x {RECORDING_MINUTES} min/recording)")
     print(f"\n{EXCLUSION_REASON}\n")
 
-    # Default-tau=0.5 baseline, computed exactly (0.5 isn't a point on the 100-grid
-    # used for the sweep, np.linspace(0,1,100) -- nearest grid points are 0.4949/
-    # 0.5051) rather than approximated from it. Same cache, same pooling across all
-    # 5 folds, no nested CV (there's nothing to select -- tau is fixed).
+    
     cache = ProbabilityCache(ROOT / "results/prob_cache")
     default_rows = []
     for model in MODELS_TO_REPORT:
@@ -189,7 +173,7 @@ def main():
     ]
     for _, row in df.iterrows():
         if row["cost_ratio"] == "default (tau=0.5)":
-            continue  # fixed, not selected -- same value in every fold, not informative here
+            continue  
         lines.append(f"- {row['model']}, c={row['cost_ratio']}: "
                      f"{[round(t, 3) for t in row['taus_per_fold']]}")
     lines += ["", f"Full data: `{OUT_CSV.name}`."]

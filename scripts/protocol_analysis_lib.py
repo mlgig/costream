@@ -1,16 +1,3 @@
-"""
-Reusable core for experiment.md step 5's rank-agreement analysis (Protocol A vs
-Protocol B), parameterized by seed and window-size set so it can run identically
-against v1 (resampled, seed=1, 7 window sizes) and v2 (not resampled, seed=0,
-window sizes [3, 10, 30, 60]) -- and against v1 restricted to v2's window sizes,
-for a fair like-for-like comparison.
-
-Every table/figure carries the incommensurability note: per-window F1 (A) and
-event-level F1 (B) are not the same quantity. Never compute or report
-F1_A - F1_B as a headline number -- only rank agreement between the two
-protocols' orderings.
-"""
-
 from __future__ import annotations
 
 from itertools import combinations
@@ -112,33 +99,43 @@ def per_model_wilcoxon(pivot_a: pd.DataFrame, pivot_b: pd.DataFrame) -> pd.DataF
     return pd.DataFrame(rows)
 
 
-def run_mcm(pivot_a: pd.DataFrame, pivot_b: pd.DataFrame, mcm_dir: Path) -> str:
+def run_mcm(pivot_a: pd.DataFrame, pivot_b: pd.DataFrame, png_path: Path, csv_path: Path) -> str:
+    """Generate the model x protocol MCM figure/csv at the exact given paths.
+
+    aeon's create_multi_comparison_matrix only writes to output_dir/<basename>,
+    so this renders into a scratch directory first and moves the two outputs to
+    wherever the caller actually wants them (e.g. figures/mcm.png and
+    results/mcm_pairwise_comparisons.csv, which don't share a directory or a
+    basename) -- no fixed naming convention imposed on callers.
+    """
+    import shutil
+    import tempfile
+
     from aeon.visualisation import create_multi_comparison_matrix
 
-    mcm_dir.mkdir(parents=True, exist_ok=True)
+    png_path, csv_path = Path(png_path), Path(csv_path)
+    png_path.parent.mkdir(parents=True, exist_ok=True)
+    csv_path.parent.mkdir(parents=True, exist_ok=True)
+
     wide_a = pivot_a.copy(); wide_a.columns = [f"{m}_A" for m in wide_a.columns]
     wide_b = pivot_b.copy(); wide_b.columns = [f"{m}_B" for m in wide_b.columns]
     wide = pd.concat([wide_a, wide_b], axis=1).reset_index(drop=True)
 
-    create_multi_comparison_matrix(
-        wide,
-        output_dir=str(mcm_dir) + "/",
-        png_savename="model_protocol_mcm",
-        csv_savename="model_protocol_mcm",
-        # Short label: aeon renders this in the small top-left corner cell, and
-        # the full incommensurability caveat there collided with the header row
-        # at a legible font size. The caveat itself belongs in surrounding
-        # text/caption, not squeezed into that cell -- see the markdown cell
-        # right before this figure in reproduce_paper.ipynb.
-        used_statistic="F1",
-        pvalue_correction="Holm",
-        # aeon's font_size='auto' resolves to 10 for a 10x10 matrix like this
-        # one -- too small to read. fig_size scaled up to match, found by trial
-        # (font_size=16 clipped/overlapped at the default auto fig_size).
-        font_size=14,
-        fig_size=(24, 18),
-    )
-    return f"MCM figure/csv written to {mcm_dir}"
+    with tempfile.TemporaryDirectory() as tmp:
+        create_multi_comparison_matrix(
+            wide,
+            output_dir=str(tmp) + "/",
+            png_savename="mcm",
+            csv_savename="mcm",
+            used_statistic="F1",
+            pvalue_correction="Holm",
+            font_size=14,
+            fig_size=(24, 18),
+        )
+        shutil.move(str(Path(tmp) / "mcm.png"), str(png_path))
+        shutil.move(str(Path(tmp) / "mcm.csv"), str(csv_path))
+
+    return f"MCM figure written to {png_path.name}, data to {csv_path.name}"
 
 
 def write_aggregate_md(agg: pd.DataFrame, path: Path, n_cells: int, seed: int) -> str:
@@ -244,7 +241,11 @@ def run_full_analysis(
     wilcoxon_df = per_model_wilcoxon(pivot_a, pivot_b)
 
     try:
-        mcm_note = run_mcm(pivot_a, pivot_b, out_dir / "mcm")
+        mcm_note = run_mcm(
+            pivot_a, pivot_b,
+            out_dir / "mcm" / "model_protocol_mcm.png",
+            out_dir / "mcm" / "model_protocol_mcm.csv",
+        )
     except Exception as e:
         mcm_note = f"MCM generation FAILED: {e!r}"
 
@@ -264,7 +265,6 @@ def run_full_analysis(
 
     summary_lines = [
         f"# Cross-protocol comparison -- SUMMARY {label}".rstrip(), "",
-        f"> {INCOMMENSURABILITY_NOTE}", "",
         f"**Outcome: {outcome}**", "",
         f"## Headline numbers ({n_cells} cells, seed={seed})", "",
         f"- Kendall tau-b: mean={rank_df['kendall_tau'].mean():.3f}, "

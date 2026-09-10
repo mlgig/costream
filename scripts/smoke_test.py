@@ -1,19 +1,3 @@
-"""
-Synthetic-data smoke test: runs the pipeline end to end on fabricated data shaped
-like FARSEEING, to verify an installation without needing real (restricted,
-non-redistributable) FARSEEING access.
-
-Generates a small synthetic feather file matching the columns costream actually
-reads from data/farseeing.feather (SubjectID, FallID, freq, accel_mag,
-fall_point -- the real file also has a tri-axial `accel` column, but nothing in
-this pipeline reads it), then runs a tiny cross-protocol sweep (2 folds, 1
-window size, 2 fast models) through the same costream code path real
-experiments use.
-
-Usage:
-    python scripts/smoke_test.py
-"""
-
 from __future__ import annotations
 
 import sys

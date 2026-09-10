@@ -11,7 +11,7 @@ window size, 2 fast models) through the same costream code path real
 experiments use.
 
 Usage:
-    PYTHONPATH=. python experiments/smoke_test.py
+    python scripts/smoke_test.py
 """
 
 from __future__ import annotations

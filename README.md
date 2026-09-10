@@ -13,17 +13,18 @@ This paper presents a real-time fall detection framework for continuous monitori
 ## Repository structure
 
 ```
-costream/       protocol implementation: windowing, admissibility gate,
-                confidence map, thresholding, event extraction, scoring
-experiments/    sweep script, analysis, notebooks
-results/        the aggregated CSVs that are shipped (see below)
-figures/        generated figures
+reproduce_paper.ipynb   reads only results/, renders every table and figure
+costream/               protocol implementation: windowing, admissibility gate,
+                        confidence map, thresholding, event extraction, scoring
+scripts/                sweep script + optional cache-dependent regeneration tools
+results/                the aggregated CSVs that are shipped (see below)
+figures/                generated figures
 ```
 
 **A reviewer following this repository's link can see every table and figure the
 paper reports rendered directly on the page, without running anything and
-without access to FARSEEING** — see `experiments/reproduce_paper.ipynb`
-(committed with its outputs rendered).
+without access to FARSEEING** — see `reproduce_paper.ipynb` (committed with its
+outputs rendered).
 
 ## What is, and isn't, in this repository
 
@@ -43,7 +44,7 @@ output. None of these contain a signal or participant identifier.
 
 ```bash
 pip install -r requirements.txt
-jupyter notebook experiments/reproduce_paper.ipynb
+jupyter notebook reproduce_paper.ipynb
 ```
 
 Reads only the CSVs already committed under `results/`. No FARSEEING access, no
@@ -59,7 +60,7 @@ For anyone with their own FARSEEING access who wants to regenerate the
 probability cache and CSVs from the raw signal:
 
 ```bash
-python experiments/run_sweep.py
+python scripts/run_sweep.py
 ```
 
 This is resumable and headless, and writes the per-cell CSV incrementally. It
@@ -69,7 +70,7 @@ locally — both are `.gitignore`d and must not be committed or redistributed.
 ### Verifying an installation without FARSEEING
 
 ```bash
-python experiments/smoke_test.py
+python scripts/smoke_test.py
 ```
 
 Runs the full pipeline end to end on fabricated data shaped like FARSEEING (not

@@ -12,7 +12,7 @@ recording with a bit more going on is more representative than the cleanest
 possible one.
 
 Run from the repo root:
-    PYTHONPATH=. python experiments/plot_detection_trace.py
+    python scripts/plot_detection_trace.py
 """
 
 from __future__ import annotations

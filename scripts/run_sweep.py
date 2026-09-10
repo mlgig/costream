@@ -16,7 +16,7 @@ so it's safe to interrupt and restart.
 
 Usage (from the repo root, py310-equivalent environment, FARSEEING already
 placed at data/farseeing.feather):
-    PYTHONPATH=. python experiments/run_sweep.py
+    python scripts/run_sweep.py
 """
 
 from __future__ import annotations

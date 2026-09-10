@@ -17,7 +17,7 @@ misleading about: MiniRocket has exactly one (FA/hour, recall) pair regardless
 of tau, so a single point there is the honest representation, not a simplification.
 
 Run from the repo root:
-    PYTHONPATH=. python experiments/plot_operating_curves_paper.py
+    python scripts/plot_operating_curves_paper.py
 """
 
 from __future__ import annotations

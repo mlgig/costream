@@ -58,6 +58,33 @@ def select_tau_nested_cv(curves: dict, taus: np.ndarray, cost: float) -> dict:
     return result
 
 
+def select_tau_pooled_dev(curves: dict, taus: np.ndarray, cost: float) -> float:
+    """Single exportable tau: argmax of g(tau) over ALL development folds pooled.
+
+    This answers a different question from select_tau_nested_cv. Nested CV estimates how
+    well cost-sensitive selection *generalises*, so tau must never see the fold it is
+    scored on. But when one threshold has to be handed to an unseen cohort there is no
+    fold left to protect: every development recording is legitimately available, and
+    pooling their out-of-fold predictions uses all 124 of them to make the choice.
+
+    Pooling is preferable to averaging the five nested-CV argmaxes (`tau_mean`), which is
+    a mean over a possibly multi-modal set and can land on a tau no fold actually chose.
+    Note these are out-of-fold predictions throughout: refitting on all 32 development
+    participants and selecting tau on those in-sample scores would be invalid, since
+    models such as ExtraTrees separate their own training windows near-perfectly.
+    """
+    folds = sorted(curves.keys())
+    best_g, best_tau = -np.inf, None
+    for t in taus:
+        t = float(t)
+        fp_sum = sum(curves[f][t]["fp"] for f in folds)
+        fn_sum = sum(curves[f][t]["fn"] for f in folds)
+        g = -(fp_sum + cost * fn_sum)
+        if g > best_g:
+            best_g, best_tau = g, t
+    return best_tau
+
+
 def main():
     saved = joblib.load(CURVES_PATH)
     taus = saved["taus"]
@@ -93,7 +120,7 @@ def main():
         default_rows.append({
             "model": model, "cost_ratio": "default (tau=0.5)",
             "taus_per_fold": [DEFAULT_TAU] * 5,
-            "tau_mean": DEFAULT_TAU, "tau_std": 0.0,
+            "tau_mean": DEFAULT_TAU, "tau_std": 0.0, "tau_pooled_dev": DEFAULT_TAU,
             "tp": int(r["tp"]), "fp": int(r["fp"]), "fn": int(r["fn"]),
             "precision": r["precision"], "recall": r["recall"], "f1": r["f1"],
             "fa_per_hour": r["fp"] / total_hours,
@@ -127,6 +154,7 @@ def main():
                 "model": model, "cost_ratio": c,
                 "taus_per_fold": taus_selected,
                 "tau_mean": float(np.mean(taus_selected)), "tau_std": float(np.std(taus_selected)),
+                "tau_pooled_dev": select_tau_pooled_dev(curves, taus, c),
                 "tp": tp, "fp": fp, "fn": fn,
                 "precision": precision, "recall": recall, "f1": f1,
                 "fa_per_hour": fa_per_hour, "mean_delay": mean_delay,
@@ -167,6 +195,14 @@ def main():
         "```",
         df.drop(columns=["taus_per_fold"]).round(4).to_string(index=False),
         "```",
+        "",
+        "The `tau_pooled_dev` column is a separate quantity and is NOT the threshold the "
+        "tp/fp/fn in these rows were scored at. Those come from nested CV, the right "
+        "procedure for *reporting development performance*. `tau_pooled_dev` is the single "
+        "threshold obtained by maximising g(tau) on all 5 development folds pooled, and "
+        "exists to be *exported*: it is the value carried unchanged to the held-out cohort, "
+        "where no fold needs protecting and all 124 development recordings are legitimately "
+        "available to choose it. Out-of-fold predictions throughout either way.",
         "",
         "## Per-fold selected tau (nested CV -- one tau per held-out fold, not a single value)",
         "",

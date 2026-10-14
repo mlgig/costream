@@ -48,9 +48,7 @@ def score_with_left_bound(
 ) -> tuple[int, int, int, int]:
     """Same matching logic as evaluate_recording, but with a swappable left-bound
     formula for the ground-truth range R = [left_bound, f + NEW_TOLERANCE*freq).
-    Returns (tp, fp, fn, tn). No delay assertion (deliberately -- the delay bound
-    is specific to the current interval and would fire spuriously under the old
-    one; this is a report-only diagnostic, not a change to the real scoring path).
+    Returns (tp, fp, fn, tn).
     """
     if isinstance(event_points, (int, np.integer)):
         ground_truth_events = [] if event_points == -1 else [int(event_points)]

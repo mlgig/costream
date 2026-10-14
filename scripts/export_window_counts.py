@@ -1,15 +1,5 @@
 """Export per-recording window and false-alarm counts from the probability caches.
 
-The caches are ~142 MB and hold per-signal scores, so they are not shipped. This
-script reduces them to one committed CSV that carries everything the reproduction
-notebook needs beyond the existing result files: gate counts, firing counts,
-false-alarm firings and episodes, and the 60-second density statistics, for both
-cohorts at all four window sizes.
-
-Participant and recording identifiers are replaced by stable pseudonyms (P01..P41,
-P01_r0, ...). The bootstrap in the notebook resamples participants, so the cluster
-structure has to survive; the real identifiers do not.
-
 Requires FARSEEING and both probability caches. Not required to run the notebook.
 
     python scripts/export_window_counts.py

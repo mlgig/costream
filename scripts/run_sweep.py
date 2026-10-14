@@ -36,13 +36,6 @@ CACHE_DIR = ROOT / "results/prob_cache"
 
 def get_or_make_subject_split(all_subjects: list[str]) -> dict:
     """Load the existing participant split if present, else generate one.
-
-    results/subjects.json is a per-participant identifier list and is
-    deliberately not shipped with this repository (see README). If you have
-    the exact split used for the paper, drop it in at that path and this will
-    use it as-is. Otherwise this generates a fresh, valid (subject-wise, no
-    leakage) 32/9 split -- methodologically equivalent, but NOT guaranteed to
-    hold out the same 9 participants the paper's numbers were computed against.
     """
     if SUBJECTS_PATH.exists():
         split = json.load(open(SUBJECTS_PATH))

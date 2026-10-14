@@ -28,9 +28,7 @@ EXCLUDED_MODEL = "MiniRocket"
 EXCLUSION_REASON = (
     "MiniRocket excluded: its cached scores take only the values 0.0 and 1.0 "
     "(RidgeClassifierCV has no predict_proba; aeon's MiniRocketClassifier falls "
-    "back to one-hot encoding the hard .predict() -- confirmed against all 496 "
-    "cached entries). g(tau) = -(FP(tau) + c*FN(tau)) is therefore constant over "
-    "tau in (0,1] for every c: cost-based tau selection has nothing to act on."
+    "back to one-hot encoding the hard .predict())"
 )
 
 

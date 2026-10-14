@@ -1,23 +1,4 @@
-"""
-Held-out cohort evaluation: the 9 participants / 21 recordings reserved from all
-development, tuning and model selection.
-
-Setup, matching the cross-validation sweep exactly except that there is no CV --
-each model is fit ONCE per window size on the full development set (32
-participants, 124 recordings), seed 0, resampling disabled. That is 5 models x
-4 window sizes = 20 fits. Each fitted model is then scored on the held-out
-cohort under both protocols at a fixed tau = 0.5, and (for the cost-ratio
-c = 2 threshold selected on the development folds) re-scored at that threshold
-without refitting.
-
-Nothing here lets hold-out data influence any choice: the window sizes, the
-model roster, and the c = 2 thresholds all come from development-only artifacts
-that already exist on disk before this script runs. Both invariants are
-asserted explicitly below and reported before any result.
-
-Writes results/holdout_evaluation.csv incrementally (resumable at window-size
-granularity) and a probability cache under results/holdout_prob_cache/ so the
-cost-threshold re-scoring and the collapse ratio need no refit.
+"""Evaluate the performance of the selected models on the hold-out cohort.
 
 Requires FARSEEING access. Not required to reproduce the paper's main results.
 

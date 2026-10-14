@@ -1,14 +1,5 @@
 """Hold-out evaluation at one selected window size per model, rather than pooled.
 
-w* for each model is the window size with the highest mean Protocol B F1 over the
-five DEVELOPMENT folds. The selection reads results/cross_protocol_raw.csv only --
-a development-only artifact -- and is asserted to contain no hold-out participant.
-
-No refitting. The hold-out run retained window-level scores for all five models at
-all four window sizes (results/holdout_prob_cache/, 420 entries) and scored outputs
-for both protocols (results/holdout_evaluation.csv). Selecting w* is therefore a
-filter on existing results plus a re-score of the cache at the c=2 threshold.
-
     python scripts/holdout_window_selection.py
 """
 from __future__ import annotations

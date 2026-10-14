@@ -220,7 +220,7 @@ def main():
           if not genuine_non_quant.empty else
           "QUANT leads everywhere the comparison is actually meaningful.")
          if ranking_changes else
-         "No -- QUANT has the highest pooled F1 at every one of the 100 tau values tested."),
+         "QUANT has the highest pooled F1 at every one of the 100 tau values tested."),
         "",
         f"![operating curves]({OUT_FIG.name})",
         "",

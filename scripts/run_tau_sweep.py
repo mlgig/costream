@@ -11,7 +11,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent ))
 
-from costream.data import load_farseeing_subject_map
+from farseeing_loader import load_farseeing_subject_map
 from costream.evaluation import ProbabilityCache
 from tau_sweep_lib import fold_test_subjects, compute_tau_curves
 

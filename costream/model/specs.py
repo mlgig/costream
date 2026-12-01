@@ -14,11 +14,6 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline, make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from aeon.classification.convolution_based import MiniRocketClassifier
-from aeon.classification.deep_learning import ResNetClassifier
-from aeon.classification.feature_based import Catch22Classifier
-from aeon.classification.interval_based import QUANTClassifier
-
 __all__ = ["ModelSpec", "get_model_specs"]
 
 
@@ -30,8 +25,17 @@ class ModelSpec:
 
 
 def _build_template_specs() -> List[ModelSpec]:
-    from tensorflow import keras
-    from tensorflow.keras.callbacks import EarlyStopping
+    try:
+        from aeon.classification.convolution_based import MiniRocketClassifier
+        from aeon.classification.deep_learning import ResNetClassifier
+        from aeon.classification.feature_based import Catch22Classifier
+        from aeon.classification.interval_based import QUANTClassifier
+        from tensorflow import keras
+        from tensorflow.keras.callbacks import EarlyStopping
+    except ImportError as e:
+        raise ImportError(
+            "The model roster needs aeon and tensorflow: pip install 'costream[models]'"
+        ) from e
 
     early_stop = EarlyStopping(
         monitor="loss", patience=20, min_delta=1e-4, restore_best_weights=True

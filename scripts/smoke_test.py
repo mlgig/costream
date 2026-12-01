@@ -1,18 +1,17 @@
 from __future__ import annotations
 
-import sys
 import tempfile
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from sklearn.ensemble import ExtraTreesClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-
-from costream.data import load_farseeing_subject_map
+from costream.data import group_files_by_subject, make_csv_loader
 from costream.evaluation import ModelSpec, run_subject_cv
-from costream.model import get_model_specs
 
 RNG = np.random.default_rng(0)
 FREQ = 100
@@ -20,54 +19,58 @@ RECORDING_SECONDS = 1200  # 20 minutes, matching real FARSEEING recordings
 N_SUBJECTS = 8
 
 
-def make_synthetic_recording(subject_id: str, fall_id: str) -> dict:
-    """One synthetic 20-minute recording: ADL-level noise plus one fall-shaped
-    spike at the 10-minute mark, matching farseeing.feather's row schema."""
+def make_synthetic_recording() -> pd.DataFrame:
+    """Acceleration magnitude around 1 g with one fall-shaped spike at the
+    midpoint. `label` is 0 everywhere except a single 1 at the impact sample."""
     n = RECORDING_SECONDS * FREQ
-    accel_mag = RNG.normal(loc=1.0, scale=0.05, size=n).astype(np.float32)
+    mag = RNG.normal(loc=1.0, scale=0.05, size=n).astype(np.float32)
 
-    fall_point = n // 2  # 10-minute mark, as in the real dataset
+    # Gate-passing ADL activity: short bursts above 1.4 g away from the fall.
+    # Without them the admissibility gate discards every negative window.
+    width = int(0.4 * FREQ)
+    t = np.arange(width)
+    burst = (0.8 * np.exp(-0.5 * ((t - width / 2) / (0.08 * FREQ)) ** 2)).astype(np.float32)
+    for _ in range(40):
+        c = int(RNG.integers(20 * FREQ, n - 20 * FREQ))
+        if abs(c - n // 2) < 60 * FREQ:   # stay at least 60 s from the fall
+            continue
+        mag[c:c + width] += burst
+
+    fall_point = n // 2
     spike_len = int(2.5 * FREQ)
     spike = 1.0 + 2.0 * np.exp(-0.5 * ((np.arange(spike_len) - spike_len / 3) / (FREQ * 0.3)) ** 2)
     start = max(0, fall_point - spike_len // 3)
     end = min(n, start + spike_len)
-    accel_mag[start:end] = spike[: end - start].astype(np.float32)
+    mag[start:end] = spike[: end - start].astype(np.float32)
 
-    return {
-        "SubjectID": subject_id, "FallID": fall_id, "freq": FREQ,
-        "accel_mag": accel_mag, "fall_point": int(fall_point),
-    }
+    label = np.zeros(n, dtype=np.int8)
+    label[fall_point] = 1
+    return pd.DataFrame({"mag": mag, "label": label})
 
 
 def main():
-    rows = [
-        make_synthetic_recording(f"synthetic_{i:03d}", f"synthetic_{i:03d}-01")
-        for i in range(N_SUBJECTS)
-    ]
-    df = pd.DataFrame({
-        "SubjectID": [r["SubjectID"] for r in rows],
-        "FallID": [r["FallID"] for r in rows],
-        "freq": [r["freq"] for r in rows],
-        # accel (tri-axial raw) omitted: costream.data.farseeing only ever reads
-        # accel_mag/freq/fall_point, so it's not needed for the pipeline to run.
-        "accel_mag": pd.Series([r["accel_mag"] for r in rows], dtype=object),
-        "fall_point": [r["fall_point"] for r in rows],
-    })
-
     with tempfile.TemporaryDirectory() as tmp:
-        feather_path = Path(tmp) / "synthetic_farseeing.feather"
-        df.to_feather(feather_path)
+        # Files are named <subject>_<anything>.csv: the subject id is the part
+        # before the first underscore or hyphen.
+        for i in range(N_SUBJECTS):
+            make_synthetic_recording().to_csv(Path(tmp) / f"s{i:03d}_rec1.csv", index=False)
         print(f"Wrote synthetic data: {N_SUBJECTS} recordings, "
-              f"{RECORDING_SECONDS / 60:.0f} min each, to {feather_path}")
+              f"{RECORDING_SECONDS / 60:.0f} min each")
 
-        subject_map = load_farseeing_subject_map(feather_path)
+        groups = group_files_by_subject(tmp)  # {subject_id: [paths]}
+        load = make_csv_loader(feature_cols=["mag"], label_col="label")
+        subject_map = {sid: load(paths) for sid, paths in groups.items()}
         assert len(subject_map) == N_SUBJECTS
 
-        model_specs_raw = get_model_specs(subset=["Catch22", "ExtraTrees"], random_state=0)
-        model_specs = [ModelSpec(name=s.name, estimator=s.estimator) for s in model_specs_raw]
+        model_specs = [
+            ModelSpec(name="ExtraTrees", estimator=make_pipeline(
+                StandardScaler(), ExtraTreesClassifier(n_estimators=50, random_state=0))),
+            ModelSpec(name="LogisticRegression", estimator=make_pipeline(
+                StandardScaler(), LogisticRegression(max_iter=500))),
+        ]
 
         print("Running a tiny cross-protocol sweep (2 folds, window_size=10s, "
-              "Catch22 + ExtraTrees only, no cache)...")
+              "ExtraTrees + LogisticRegression only, no cache)...")
         results = run_subject_cv(
             subject_map, model_specs,
             feature_cols=["mag"], label_col="label",

@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 .keras
 .vscode
+.DS_Store
 .ipynb_checkpoints
 *.keras
 /results/prob_cache/
@@ -14,3 +15,8 @@ __pycache__/
 /logs/
 /_ignore/
 /results/holdout_prob_cache/ 
+dist/
+build/
+*.egg-info/
+.venv/
+.env

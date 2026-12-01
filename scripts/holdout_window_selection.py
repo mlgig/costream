@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from costream.data import load_farseeing_subject_map
+from farseeing_loader import load_farseeing_subject_map
 from costream.evaluation import ProbabilityCache
 from holdout_evaluation import (
     COST_RATIO, FIXED_TAU, MODEL_NAMES, SEED, WINDOW_SIZES, collapse_ratio,

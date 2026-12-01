@@ -181,7 +181,7 @@ def run_experiment(
     window_size: float = 7.0,
     step: float = 1.0,
     freq: int = 100,
-    signal_thresh: float = 0.0,
+    signal_thresh: float = 1.4,
     tolerance: float = 20.0,
     debounce_secs: float = 60.0,
     ensemble_all: bool = False,

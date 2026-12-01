@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from costream.data import load_farseeing_subject_map, get_event_starts
+from farseeing_loader import load_farseeing_subject_map
+from costream.data import get_event_starts
 from costream.evaluation import CacheKey, ProbabilityCache
 from costream.evaluation.event_detection import get_high_confidence_regions, iou
 from clustering_lib import fold_test_subjects

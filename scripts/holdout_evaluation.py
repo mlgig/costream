@@ -23,7 +23,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from costream.data import load_farseeing_subject_map, get_event_starts, extract_streaming_data
+from farseeing_loader import load_farseeing_subject_map
+from costream.data import get_event_starts, extract_streaming_data
 from costream.evaluation import (
     CacheKey, ModelSpec, ProbabilityCache, evaluate_models, evaluate_presegmented, train_models,
 )

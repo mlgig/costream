@@ -89,12 +89,12 @@ Any scikit-learn-style classifier with `fit` and `predict_proba` works. [`script
 
 ## What it computes
 
-Each row of `results` is one model, fold and protocol, at threshold 0.5. See `results.columns` for the full list.
+`run_subject_cv` evaluates every model under both protocols in the same folds. Each row of `results` is one model, fold and protocol, at threshold 0.5, with the protocol in the `protocol` column. See `results.columns` for the full list.
 
-- **Protocol A (presegmented).** A window at the annotated event against windows from event-free signal. This is the conventional approach.
-- **Protocol B (streaming).** The detector scores every window of the continuous recording, and episodes are scored against the annotation.
+- **Protocol B (streaming)** is costream's protocol. The detector scores every window of the continuous recording, scores are aggregated into a confidence map, and each detection episode is scored against the annotation.
+- **Protocol A (presegmented)** is the conventional baseline: a window at the annotated event against windows from event-free signal. It is included so you can see whether the two ways of evaluating lead to the same conclusions.
 
-The two protocols measure different quantities, so compare rankings across them, not absolute scores. In the fall-detection study they agreed on the best method overall but chose different methods in 6 of 20 model-window configurations.
+The protocols measure different quantities, so compare rankings across them, not absolute scores. In the fall-detection study they agreed on the best method overall but chose different methods in 6 of 20 model-window configurations.
 
 `costream.evaluation.evaluate_recording` scores a single recording, and threshold sweeps from cached window scores are in `scripts/run_tau_sweep.py` (see the paper for the cost-sensitive threshold analysis).
 

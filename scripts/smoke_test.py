@@ -85,6 +85,7 @@ def main():
 
         print("\nResults:")
         print(results[["model", "protocol", "fold", "tp", "fp", "fn", "f1-score"]].to_string(index=False))
+        print("\nColumns:", results.columns.tolist())
         print("\nSMOKE TEST PASSED: pipeline runs end to end on synthetic data.")
 
 

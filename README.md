@@ -1,10 +1,21 @@
 # costream: A Streaming Evaluation Protocol
 
-Evaluate sparse-event detectors on continuous signals the way they are deployed.
+**Evaluate sparse-event detectors on continuous signals the way they are deployed.**
 
-Sparse-event detectors are often evaluated on presegmented windows: a window cut at each annotated event, plus windows sampled from event-free signal. A deployed detector instead processes a continuous stream in which events are unlocated. costream implements a streaming protocol. Overlapping window scores are aggregated into a temporal confidence map and thresholded into detection episodes, and each episode emits one timestamped event that is scored against the annotation. It reports what presegmented evaluation cannot, including false alarms per hour of monitoring, detection delay and operating-point trade-offs. It was developed and evaluated on wearable fall detection, where the two protocols agreed on the best method overall but chose different methods in 6 of 20 model-window configurations.
+Sparse-event detectors are commonly evaluated on presegmented windows: windows cut around annotated events, compared against windows sampled from event-free signal. A deployed detector has no such luxury. It must process an unsegmented signal continuously, find events whose locations are unknown, and avoid false alarms.
 
-Paper: *costream: A Streaming Evaluation Protocol for Wearable Fall Detection* (AICS 2026), [arXiv:2509.11789](https://arxiv.org/abs/2509.11789).
+**costream** is a Python package that evaluates window-based detectors under those conditions. Overlapping window scores are aggregated into a temporal confidence map and thresholded into detection episodes. Each episode emits one timestamped event, which is scored against the annotation. This makes measurable what presegmented evaluation cannot: false alarms over elapsed monitoring time, detection delay and operating-point trade-offs. costream was developed and evaluated on wearable fall detection. Its defaults come from that application, and the protocol is not specific to it.
+
+**Paper:** *costream: A Streaming Evaluation Protocol for Wearable Fall Detection* (AICS 2026). [arXiv:2509.11789](https://arxiv.org/abs/2509.11789)
+
+## How it works
+
+1. **Window scoring.** A trained classifier scores successive overlapping windows of a continuous signal.
+2. **Temporal aggregation.** Scores are combined by pointwise maximum into a temporal confidence map.
+3. **Detection episodes.** Thresholding gives contiguous episodes, and episodes closer than `debounce_secs` merge into one.
+4. **Event evaluation.** Each episode emits one detection, scored against the annotated event.
+
+![costream streaming evaluation workflow](https://raw.githubusercontent.com/mlgig/costream/main/figures/streaming-evaluation.png)
 
 ## Install
 
@@ -12,15 +23,42 @@ Paper: *costream: A Streaming Evaluation Protocol for Wearable Fall Detection* (
 pip install costream
 ```
 
-The protocol needs only numpy, pandas and scikit-learn. The model roster used in the paper (Catch22, MiniRocket, QUANT, ResNet) is optional:
+This installs numpy, pandas, scikit-learn, imbalanced-learn, joblib, matplotlib and seaborn. The model roster used in the paper (Catch22, MiniRocket, QUANT, ResNet) is optional and includes TensorFlow:
 
 ```bash
 pip install "costream[models]"
 ```
 
+Python 3.10 or newer. The package is tested on 3.10.
+
 ## Quickstart
 
-Put one CSV per recording in a folder. Name each file `<subject>_<anything>.csv`: the subject id is the part before the first underscore or hyphen, and cross-validation splits on subjects. Each file needs a `mag` column (acceleration magnitude, in g) and a `label` column that is 0 everywhere except 1 at the annotated impact sample. You need at least as many subjects as cross-validation folds.
+### 1. Prepare your data
+
+costream needs, for each recording, a signal and event labels, grouped by subject so that cross-validation can split on subjects. You need at least as many subjects as folds.
+
+**Signal and labels.** `make_csv_loader` reads one CSV per recording. `feature_cols` names the signal column or columns, and `label_col` (default `"label"`) names the label column: 0 for background, non-zero from the annotated event. The first sample of each contiguous non-zero block is taken as the event position `f`. Use `new_features={"mag": fn}` to derive a column such as a magnitude from raw axes, and any `pandas.read_csv` option (`header`, `names`, and so on) is passed through. If your files carry no label column, supply a `label_extractor(df, path) -> df` that adds one, for example from the file name.
+
+**Grouping by subject.** `group_files_by_subject(directory)` returns `{subject_id: [paths]}`. By default the subject id is the part of the file name before the first underscore or hyphen, so `s01_rec2.csv` belongs to subject `s01`. For other naming schemes, pass an `id_extractor` that takes a `pathlib.Path` and returns the id, and use `file_pattern` to select files.
+
+```python
+# Files named like "rec2_P01.csv": the subject id is the last token.
+groups = group_files_by_subject(
+    "data/", id_extractor=lambda p: p.stem.split("_")[-1]
+)
+
+# Illustration: the event sample is encoded in the file name, "P01_rec2_f120000.csv".
+def label_from_name(df, path):
+    f = int(path.stem.split("_f")[-1])
+    df["label"] = 0
+    df.loc[f, "label"] = 1
+    return df
+
+load = make_csv_loader(feature_cols=["mag"], label_col="label",
+                       label_extractor=label_from_name)
+```
+
+### 2. Run an evaluation
 
 ```python
 from sklearn.ensemble import ExtraTreesClassifier
@@ -51,32 +89,34 @@ Any scikit-learn-style classifier with `fit` and `predict_proba` works. [`script
 
 ## What it computes
 
-Each row of `results` is one model, fold and protocol, at threshold 0.5.
+Each row of `results` is one model, fold and protocol, at threshold 0.5. See `results.columns` for the full list.
 
-- **Protocol A** scores presegmented windows: a window at the annotated impact against windows from fall-free signal.
-- **Protocol B** scores the stream: the model scores every window, scores are aggregated by pointwise maximum, the threshold gives detection episodes, and one detection is emitted per episode.
+- **Protocol A (presegmented).** A window at the annotated event against windows from event-free signal. This is the conventional approach.
+- **Protocol B (streaming).** The detector scores every window of the continuous recording, and episodes are scored against the annotation.
 
-The two protocols measure different quantities, so compare rankings across them, not absolute F1 values.
+The two protocols measure different quantities, so compare rankings across them, not absolute scores. In the fall-detection study they agreed on the best method overall but chose different methods in 6 of 20 model-window configurations.
 
-| Setting                             | Meaning                                                     | Default |
-| ----------------------------------- | ----------------------------------------------------------- | ------- |
-| `window_size`, `step`, `freq` | window length (s), step (s), sampling rate (Hz)             | none    |
-| `activity_threshold`              | admissibility gate, in the units of `mag`                 | 1.4     |
-| `tolerance`                       | `t` in the reference interval `[f - 1, f + t)` seconds  | 20      |
-| `debounce_secs`                   | detections closer than this merge into one episode          | 60      |
-| `exclusion_tolerance`             | negative windows are drawn outside `[f - (w + t), f + t)` | 20      |
+`costream.evaluation.evaluate_recording` scores a single recording, and threshold sweeps from cached window scores are in `scripts/run_tau_sweep.py` (see the paper for the cost-sensitive threshold analysis).
 
-The defaults come from wearable fall detection: a 1.4 g admissibility gate, a reference interval of `[f - 1, f + 20)` seconds and a 60 s merge window. For other events, set `activity_threshold`, `tolerance` and `debounce_secs` to suit your signal and event duration. A window is admissible only if its peak between one and two seconds from its start exceeds `activity_threshold`. Inadmissible windows are excluded from the negative training set and score zero at inference. If your signal is not in g, set the threshold in your units. Otherwise every negative window is dropped and training fails with a single-class error.
+## Configuration
 
-## About the paper
+| Parameter               | Meaning                                                                                                                                    | Default                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
+| `window_size`         | window length in seconds                                                                                                                   | 7.0 (the paper uses 3, 10, 30 and 60) |
+| `step`                | window step in seconds                                                                                                                     | 1.0                                   |
+| `freq`                | sampling rate in Hz                                                                                                                        | 100                                   |
+| `activity_threshold`  | admissibility gate, in the units of `mag`: a window is admissible only if its peak between one and two seconds from its start exceeds it | 1.4                                   |
+| `tolerance`           | `t` in the reference interval `[f - 1, f + t)` seconds, where `f` is the annotated event                                             | 20                                    |
+| `debounce_secs`       | detections closer than this merge into one episode                                                                                         | 60                                    |
+| `exclusion_tolerance` | negative windows are drawn outside `[f - (window_size + t), f + t)`                                                                      | 20                                    |
 
-Wearable fall detectors are commonly evaluated on presegmented windows, where a fall window is extracted at an annotated impact and non-fall windows are sampled from fall-free signal. However, a deployed detector processes a continuous sensor stream in which the location of a fall is unknown. We specify a streaming evaluation protocol in which a detector traverses an unsegmented recording, aggregates window-level scores into a temporal confidence map, and emits timestamped events that are evaluated against the annotated fall. Holding the dataset, participant-wise splits, window construction and fitted models fixed, we compare presegmented and streaming evaluation on clinically verified real-world falls. The two protocols identify the same best-performing method overall, but select different methods in 6 of 20 model-window configurations, with the divergence associated with differences in the temporal clustering of false alarms. Streaming evaluation also exposes deployment-relevant quantities, including false-alarm rate over elapsed monitoring time, detection delay, and the effect of the decision threshold, that are not captured by per-window evaluation. These results show that evaluation protocol can materially affect conclusions about wearable fall detectors and should be considered when assessing their suitability for continuous monitoring.
+Inadmissible windows are excluded from the negative training set and score zero at inference. The defaults come from wearable fall detection, and 1.4 assumes acceleration in g. For other signals or events, set `activity_threshold`, `tolerance` and `debounce_secs` to suit the signal and the expected event duration. If the gate drops every negative window, training fails with a single-class error.
 
 ## Reproducing the paper
 
 The notebook, scripts and results live in the repository, not in the installed package.
 
-The notebook [`reproduce_paper.ipynb`](https://github.com/mlgig/costream/blob/main/reproduce_paper.ipynb) shows every table and figure the paper reports, rendered on the page, without running anything and without access to FARSEEING. To rerun it, which reads only the CSVs committed under [`results/`](https://github.com/mlgig/costream/tree/main/results) and needs no model refitting:
+[`reproduce_paper.ipynb`](https://github.com/mlgig/costream/blob/main/reproduce_paper.ipynb) shows every table and figure from the paper, rendered on the page, without running anything and without access to FARSEEING. To rerun it, which reads only the CSVs under [`results/`](https://github.com/mlgig/costream/tree/main/results) and needs no model refitting:
 
 ```bash
 pip install -r requirements.txt
@@ -84,7 +124,7 @@ pip install -e .
 jupyter notebook reproduce_paper.ipynb
 ```
 
-To regenerate the results from scratch, which requires FARSEEING access, place the data at `data/farseeing.feather` and run:
+To regenerate the results from scratch, place FARSEEING at `data/farseeing.feather` and run:
 
 ```bash
 python scripts/run_sweep.py
@@ -96,11 +136,7 @@ FARSEEING is available from its maintainers on request. Its loader is `scripts/f
 python scripts/smoke_test.py
 ```
 
-This runs the full pipeline on fabricated data (not real falls data) to confirm that the install works before you request the real dataset.
-
-## Requirements
-
-Python 3.10 or newer for the package. The exact versions used for the paper are pinned in `requirements.txt` (Python 3.10.18).
+This runs the full pipeline on fabricated data, not real falls, to confirm that the install works. The exact versions used for the paper are pinned in `requirements.txt` (Python 3.10.18).
 
 ## Citation
 
@@ -114,7 +150,7 @@ Python 3.10 or newer for the package. The exact versions used for the paper are 
 }
 ```
 
-The volume and pages will be added when the proceedings are published.
+The proceedings volume and pages will be added when published.
 
 ## Licence
 

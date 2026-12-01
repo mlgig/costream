@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "Timilehin B. Aderinola", email = "timilehin.aderinola@ucd.ie"}]
+authors = [{ name = "Timilehin B. Aderinola" }]
 keywords = ["event detection", "evaluation", "time series", "streaming", "wearable sensors", "fall detection"]
 classifiers = [
   "Programming Language :: Python :: 3",
@@ -33,6 +33,7 @@ models = ["aeon>=1.2,<2", "tensorflow>=2.15"]
 
 [project.urls]
 Repository = "https://github.com/mlgig/costream"
+Issues = "https://github.com/mlgig/costream/issues"
 Paper = "https://arxiv.org/abs/2509.11789"
 
 [tool.setuptools.dynamic]

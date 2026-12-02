@@ -21,7 +21,6 @@ dependencies = [
   "numpy>=1.25",
   "pandas>=2.0",
   "scikit-learn>=1.6",
-  "scipy>=1.15",
   "joblib",
   "imbalanced-learn>=0.13",
   "matplotlib>=3.10",
@@ -29,7 +28,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-models = ["aeon>=1.2,<2", "tensorflow>=2.15"]
+models = ["aeon>=1.2,<2", "tensorflow>=2.15", "torch"]
 
 [project.urls]
 Repository = "https://github.com/mlgig/costream"

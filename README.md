@@ -23,7 +23,7 @@ Sparse-event detectors are commonly evaluated on presegmented windows: windows c
 pip install costream
 ```
 
-This installs numpy, pandas, scikit-learn, imbalanced-learn, joblib, matplotlib and seaborn. The aeon models used in the paper (Catch22, MiniRocket, QUANT, ResNet) are optional and includes TensorFlow:
+This installs numpy, pandas, scikit-learn, imbalanced-learn, joblib, matplotlib and seaborn. The aeon models used in the paper (Catch22, MiniRocket, QUANT, ResNet) are optional. The `models` extra installs aeon, TensorFlow and PyTorch, which are large downloads:
 
 ```bash
 pip install "costream[models]"

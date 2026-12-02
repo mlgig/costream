@@ -23,7 +23,7 @@ Sparse-event detectors are commonly evaluated on presegmented windows: windows c
 pip install costream
 ```
 
-This installs numpy, pandas, scikit-learn, imbalanced-learn, joblib, matplotlib and seaborn. The model roster used in the paper (Catch22, MiniRocket, QUANT, ResNet) is optional and includes TensorFlow:
+This installs numpy, pandas, scikit-learn, imbalanced-learn, joblib, matplotlib and seaborn. The aeon models used in the paper (Catch22, MiniRocket, QUANT, ResNet) are optional and includes TensorFlow:
 
 ```bash
 pip install "costream[models]"
@@ -94,7 +94,7 @@ Any scikit-learn-style classifier with `fit` and `predict_proba` works. [`script
 - **Protocol B (streaming)** is costream's protocol. The detector scores every window of the continuous recording, scores are aggregated into a confidence map, and each detection episode is scored against the annotation.
 - **Protocol A (presegmented)** is the conventional baseline: a window at the annotated event against windows from event-free signal. It is included so you can see whether the two ways of evaluating lead to the same conclusions.
 
-The protocols measure different quantities, so compare rankings across them, not absolute scores. In the fall-detection study they agreed on the best method overall but chose different methods in 6 of 20 model-window configurations.
+The protocols measure different quantities, so compare rankings across them, not absolute scores.
 
 `costream.evaluation.evaluate_recording` scores a single recording, and threshold sweeps from cached window scores are in `scripts/run_tau_sweep.py` (see the paper for the cost-sensitive threshold analysis).
 
@@ -113,8 +113,6 @@ The protocols measure different quantities, so compare rankings across them, not
 Inadmissible windows are excluded from the negative training set and score zero at inference. The defaults come from wearable fall detection, and 1.4 assumes acceleration in g. For other signals or events, set `activity_threshold`, `tolerance` and `debounce_secs` to suit the signal and the expected event duration. If the gate drops every negative window, training fails with a single-class error.
 
 ## Reproducing the paper
-
-The notebook, scripts and results live in the repository, not in the installed package.
 
 [`reproduce_paper.ipynb`](https://github.com/mlgig/costream/blob/main/reproduce_paper.ipynb) shows every table and figure from the paper, rendered on the page, without running anything and without access to FARSEEING. To rerun it, which reads only the CSVs under [`results/`](https://github.com/mlgig/costream/tree/main/results) and needs no model refitting:
 
